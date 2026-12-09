@@ -1,10 +1,13 @@
-# seq=1796852060
-for i in $(seq 1 44); do
-  ax key 40
-  ax type "a$i = $i"
-  case $i in 20|24|28|30|32|34|36|38|40|42|44) shot c$(printf %02d $i);; esac
-done
-sleep 2; shot c50
-ax gesture scroll-up --udid "$UDID"; shot c51
-ax gesture scroll-down --udid "$UDID"; shot c52
-sleep 2; shot c53
+# seq=1796852223
+ax key-combo --modifiers 227 --key 4; sleep 0.5; ax key 42; sleep 1
+L() { ax type "$1"; sleep 0.8; ax key 41; ax key 40; }
+L 'print("hello")'
+L 'x = [1, 2, 3]'
+L 'print(sum(x) * 2)'
+L 'name = input("nome? ")'
+L 'print("ciao", name)'
+L 'print(1/0)'
+sleep 2; shot d01
+ax key-combo --modifiers 227 --key 21; sleep 20; shot d02
+ax type 'Tom'; ax key 40; sleep 5; shot d03
+logs
