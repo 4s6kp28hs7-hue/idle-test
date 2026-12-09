@@ -1,0 +1,149 @@
+name: Test Simulatore
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dispositivo:
+        description: "Simulatore (inizio del nome)"
+        required: false
+        default: "iPad Pro 13-inch"
+      minuti_inattivita:
+        description: "Chiudi dopo N minuti senza comandi"
+        required: false
+        default: "10"
+permissions:
+  contents: write
+concurrency:
+  group: simulatore
+  cancel-in-progress: true
+jobs:
+  sim:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepara ramo di output
+        run: |
+          git config --global user.name "sim-bot"
+          git config --global user.email "sim-bot@users.noreply.github.com"
+          mkdir -p /tmp/out
+          cat > /tmp/push_out.sh <<'EOF'
+          #!/bin/bash
+          # Pubblica /tmp/out sul ramo sim-out (un solo commit, force push)
+          cd /tmp/out || exit 1
+          rm -rf .git
+          git init -q
+          git checkout -q -b sim-out
+          git add -A
+          git commit -q -m "output $(date +%H:%M:%S)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sim-out
+          EOF
+          chmod +x /tmp/push_out.sh
+
+      - name: Trova progetto
+        run: echo "PROJ_DIR=idle-pro.swiftpm" >> $GITHUB_ENV
+
+      - name: Installa AXe (controllo UI)
+        run: |
+          brew install cameroncooke/axe/axe >/dev/null 2>&1 || brew install cameroncooke/axe/axe
+          axe --help > /tmp/out/axe_help.txt 2>&1 || true
+          for c in tap swipe type key button gesture touch describe-ui key-sequence; do
+            echo "===== $c =====" >> /tmp/out/axe_help.txt
+            axe $c --help >> /tmp/out/axe_help.txt 2>&1 || true
+          done
+
+      - name: Compila per simulatore
+        working-directory: ${{ env.PROJ_DIR }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          SCHEME=$(xcodebuild -list | sed -n '/Schemes:/,$p' | sed -n '2p' | sed 's/^ *//')
+          echo "Scheme: $SCHEME"
+          if ! xcodebuild -scheme "$SCHEME" -configuration Debug \
+              -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log; then
+            grep -E "error:|warning:" /tmp/build.log | sort -u > /tmp/out/build_errors.txt
+            tail -n 300 /tmp/build.log > /tmp/out/build_tail.txt
+            echo "status=build_failed" > /tmp/out/status.txt
+            /tmp/push_out.sh
+            exit 1
+          fi
+          grep -E "warning:" /tmp/build.log | sort -u > /tmp/out/build_warnings.txt || true
+          APP=$(find build/Build/Products -name "*.app" -maxdepth 3 | head -1)
+          echo "APP=$PWD/$APP" >> $GITHUB_ENV
+
+      - name: Avvia simulatore e app
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          want='${{ inputs.dispositivo || 'iPad Pro 13-inch' }}'
+          d=json.load(sys.stdin)['devices']
+          devs=[x for k,v in d.items() if 'iOS' in k for x in v]
+          pick=[x for x in devs if x['name'].startswith(want)] or [x for x in devs if x['name'].startswith('iPad')] or devs
+          print(pick[-1]['udid'])")
+          xcrun simctl list devices available | grep "$UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch --terminate-running-process --stdout=/tmp/app.out --stderr=/tmp/app.err "$UDID" "$BUNDLE"
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          echo "BUNDLE=$BUNDLE" >> $GITHUB_ENV
+
+      - name: Sessione di controllo remoto
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > /tmp/helpers.sh <<'EOF'
+          # Funzioni disponibili nei comandi
+          ax()      { axe "$@" --udid "$UDID"; }
+          shot()    { local n=${1:-screen}; xcrun simctl io "$UDID" screenshot /tmp/s.png >/dev/null 2>&1 && \
+                      sips -Z 1376 -s format jpeg -s formatOptions 75 /tmp/s.png --out "$OUT/$n.jpg" >/dev/null; }
+          ui()      { axe describe-ui --udid "$UDID" > "$OUT/${1:-ui}.json" 2>&1; }
+          logs()    { { echo "== stdout =="; tail -n ${1:-120} /tmp/app.out; echo "== stderr =="; tail -n ${1:-120} /tmp/app.err; } > "$OUT/logs.txt" 2>&1; }
+          relaunch(){ xcrun simctl launch --terminate-running-process --stdout=/tmp/app.out --stderr=/tmp/app.err "$UDID" "$BUNDLE"; }
+          syslog()  { xcrun simctl spawn "$UDID" log show --last ${1:-2m} --style compact --predicate "process CONTAINS[c] \"$(basename "$APP" .app)\"" 2>/dev/null | tail -n 200 > "$OUT/syslog.txt"; }
+          crashes() { ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 > "$OUT/crashes.txt"; f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1); [ -n "$f" ] && head -c 20000 "$f" > "$OUT/crash_latest.txt"; }
+          rotate()  { osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' ; }
+          appearance(){ xcrun simctl ui "$UDID" appearance "$1"; }
+          openurl() { xcrun simctl openurl "$UDID" "$1"; }
+          EOF
+          export UDID BUNDLE APP
+          OUT=/tmp/out
+          export OUT
+          sleep 6
+          rm -f /tmp/out/*.jpg
+          source /tmp/helpers.sh
+          shot start; ui start; logs
+          echo "status=ready seq=0 udid=$UDID bundle=$BUNDLE" > /tmp/out/status.txt
+          /tmp/push_out.sh
+          LAST=0
+          IDLE=0
+          LIMIT=$(( ${{ inputs.minuti_inattivita || '10' }} * 60 ))
+          while true; do
+            if git fetch -q origin sim-cmd 2>/dev/null && git show origin/sim-cmd:cmd.sh > /tmp/cmd.sh 2>/dev/null; then
+              SEQ=$(head -1 /tmp/cmd.sh | sed -n 's/^# *seq=\([0-9]*\).*/\1/p')
+              if [ -n "$SEQ" ] && [ "$SEQ" != "$LAST" ]; then
+                LAST=$SEQ; IDLE=0
+                find /tmp/out -mindepth 1 -maxdepth 1 ! -name 'axe_help.txt' ! -name 'build_warnings.txt' -exec rm -rf {} +
+                ( source /tmp/helpers.sh; source /tmp/cmd.sh ) > /tmp/out/result.txt 2>&1 &
+                PID=$!
+                ( sleep 150; kill $PID 2>/dev/null ) & WD=$!
+                wait $PID; RC=$?; kill $WD 2>/dev/null
+                ( source /tmp/helpers.sh; shot final; logs )
+                ALIVE=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -c "$BUNDLE" || true)
+                echo "status=done seq=$SEQ rc=$RC app_running=$ALIVE time=$(date +%H:%M:%S)" > /tmp/out/status.txt
+                /tmp/push_out.sh
+                grep -q "^# *stop" /tmp/cmd.sh && break
+              fi
+            fi
+            sleep 3
+            IDLE=$((IDLE+3))
+            if [ $IDLE -ge $LIMIT ]; then echo "Inattivo, chiudo"; break; fi
+          done
+          echo "status=closed" > /tmp/out/status.txt
+          /tmp/push_out.sh
