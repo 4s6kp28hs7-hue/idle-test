@@ -123,8 +123,10 @@ jobs:
           crashes() { ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 > "$OUT/crashes.txt"; f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1); [ -n "$f" ] && head -c 20000 "$f" > "$OUT/crash_latest.txt"; }
           rotate()  { osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' ; }
           appearance(){ xcrun simctl ui "$UDID" appearance "$1"; }
+          checkpoint() { echo "status=running seq=$SEQ part=$1 time=$(date +%H:%M:%S)" > "$OUT/status.txt"; /tmp/push_out.sh >/dev/null 2>&1; }
           openurl() { xcrun simctl openurl "$UDID" "$1"; }
           EOF
+          set +e
           export UDID BUNDLE APP
           OUT=/tmp/out
           export OUT
@@ -141,12 +143,12 @@ jobs:
             if git fetch -q origin sim-cmd 2>/dev/null && git show origin/sim-cmd:cmd.sh > /tmp/cmd.sh 2>/dev/null; then
               SEQ=$(head -1 /tmp/cmd.sh | sed -n 's/^# *seq=\([0-9]*\).*/\1/p')
               if [ -n "$SEQ" ] && [ "$SEQ" != "$LAST" ]; then
-                LAST=$SEQ; IDLE=0
+                LAST=$SEQ; IDLE=0; export SEQ
                 find /tmp/out -mindepth 1 -maxdepth 1 ! -name 'axe_help.txt' ! -name 'build_warnings.txt' -exec rm -rf {} +
                 ( source /tmp/helpers.sh; source /tmp/cmd.sh ) > /tmp/out/result.txt 2>&1 &
                 PID=$!
-                ( sleep 150; kill $PID 2>/dev/null ) & WD=$!
-                wait $PID; RC=$?; kill $WD 2>/dev/null
+                ( sleep 480; kill $PID 2>/dev/null ) & WD=$!
+                wait $PID; RC=$?; kill $WD 2>/dev/null || true
                 ( source /tmp/helpers.sh; shot final; logs )
                 ALIVE=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -c "$BUNDLE" || true)
                 echo "status=done seq=$SEQ rc=$RC app_running=$ALIVE time=$(date +%H:%M:%S)" > /tmp/out/status.txt
