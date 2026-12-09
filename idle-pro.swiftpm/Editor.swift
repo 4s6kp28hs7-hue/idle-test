@@ -1883,6 +1883,9 @@ enum DBG {
     nonisolated(unsafe) static var first = ""
     static func log(_ m: String) {
         let t = String(format: "%.3f", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
-        fputs("[DBG \(t)] \(m)\n", stderr)
+        let line = "[DBG \(t)] \(m)\n"
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("dbg.log")
+        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); try? h.close() }
+        else { try? line.write(to: url, atomically: false, encoding: .utf8) }
     }
 }

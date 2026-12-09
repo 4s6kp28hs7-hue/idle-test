@@ -59,6 +59,8 @@ jobs:
       - name: Installa AXe (controllo UI)
         run: |
           brew install cameroncooke/axe/axe >/dev/null 2>&1 || brew install cameroncooke/axe/axe
+          brew install cliclick >/dev/null 2>&1 || true
+          defaults write com.apple.iphonesimulator ShowChrome -bool false
           axe --help > /tmp/out/axe_help.txt 2>&1 || true
           for c in tap swipe type key button gesture touch describe-ui key-sequence; do
             echo "===== $c =====" >> /tmp/out/axe_help.txt
@@ -133,6 +135,7 @@ jobs:
           syslog()  { xcrun simctl spawn "$UDID" log show --last ${1:-2m} --style compact --predicate "process CONTAINS[c] \"$(basename "$APP" .app)\"" 2>/dev/null | tail -n 200 > "$OUT/syslog.txt"; }
           crashes() { ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5 > "$OUT/crashes.txt"; f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1); [ -n "$f" ] && head -c 20000 "$f" > "$OUT/crash_latest.txt"; }
           rotate()  { osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' ; }
+          dbg()     { local D=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/dev/null); tail -n ${1:-400} "$D/tmp/dbg.log" > "$OUT/dbg.txt" 2>&1; }
           appearance(){ xcrun simctl ui "$UDID" appearance "$1"; }
           checkpoint() { echo "status=running seq=$SEQ part=$1 time=$(date +%H:%M:%S)" > "$OUT/status.txt"; /tmp/push_out.sh >/dev/null 2>&1; }
           openurl() { xcrun simctl openurl "$UDID" "$1"; }
