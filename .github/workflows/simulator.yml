@@ -4,6 +4,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      runner:
+        description: "Runner (macos-15-intel, macos-15, macos-26)"
+        required: false
+        default: "macos-15-intel"
       dispositivo:
         description: "Simulatore (inizio del nome)"
         required: false
@@ -19,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   sim:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +48,13 @@ jobs:
 
       - name: Trova progetto
         run: echo "PROJ_DIR=idle-pro.swiftpm" >> $GITHUB_ENV
+
+      - name: Seleziona Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+          xcrun simctl list runtimes
 
       - name: Installa AXe (controllo UI)
         run: |
