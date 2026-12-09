@@ -401,7 +401,9 @@ final class GutterView: UIView {
         let visible = CGRect(x: 0, y: originY - topInset - 2, width: max(tc.size.width, 1), height: bounds.height + 4)
         // every line on screen, placed by the layout one by one (a number is never skipped)
         let chevronFont = CodiconFont.ctFont(14) as UIFont      // a UIFont: a SwiftUI Font here crashes the drawing
-        for v in tv.visibleLines(in: visible) {
+        let dbgLines = tv.visibleLines(in: visible)
+        DBG.log("GUTTER frame=\(frame) tvBounds=\(tv.bounds) off=\(tv.contentOffset) cs=\(tv.contentSize) inset=\(tv.contentInset) adj=\(tv.adjustedContentInset) visible=\(visible) lines=\(dbgLines.first?.line ?? -1)...\(dbgLines.last?.line ?? -1) total=\(tv.lineStarts.count) len=\(ns.length) glyphs=\(lm.numberOfGlyphs) \(DBG.first) stop=\(DBG.stop) nonContig=\(lm.allowsNonContiguousLayout) hasNC=\(lm.hasNonContiguousLayout)")
+        for v in dbgLines {
             drawNum(v.line, v.y, v.firstHeight)
             // the folding arrow: ⌄ on a block (faint), › on a folded one (always visible)
             let folded = tv.foldOfHeader(v.line) != nil
@@ -556,6 +558,8 @@ final class CodeTextView: UITextView, NSTextStorageDelegate {
         let firstGlyph = lm.glyphIndex(for: CGPoint(x: 0, y: max(0, visible.minY)), in: tc)
         let firstChar = min(lm.characterIndexForGlyph(at: firstGlyph), len - 1)
         var n = line(forChar: firstChar)
+        DBG.stop = "end of text"
+        DBG.first = "firstGlyph=\(firstGlyph) firstChar=\(firstChar) firstLine=\(n)"
         var out: [VisibleLine] = []
         while n <= starts.count {
             let s = starts[n - 1]
@@ -568,7 +572,7 @@ final class CodeTextView: UITextView, NSTextStorageDelegate {
                 continue
             }
             let r0 = lm.lineFragmentRect(forGlyphAt: lm.glyphIndexForCharacter(at: s), effectiveRange: nil)
-            if r0.minY > visible.maxY { break }
+            if r0.minY > visible.maxY { DBG.stop = "line \(n) r0=\(r0) > maxY \(visible.maxY)"; break }
             let last = n < starts.count ? max(s, starts[n] - 1) : len - 1
             let r1 = last > s
                 ? lm.lineFragmentRect(forGlyphAt: lm.glyphIndexForCharacter(at: last), effectiveRange: nil)
@@ -1869,5 +1873,16 @@ struct CodeEditor: UIViewRepresentable {
             }
             return false
         }
+    }
+}
+
+
+// DIAGNOSTICA TEMPORANEA (solo copia di test)
+enum DBG {
+    nonisolated(unsafe) static var stop = ""
+    nonisolated(unsafe) static var first = ""
+    static func log(_ m: String) {
+        let t = String(format: "%.3f", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
+        fputs("[DBG \(t)] \(m)\n", stderr)
     }
 }
