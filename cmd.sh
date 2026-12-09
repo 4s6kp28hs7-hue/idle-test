@@ -1,15 +1,14 @@
-# seq=1796849840
-ax tap -x 700 -y 303
-sleep 0.5
-ax key 40; ax type 'def greet(name):'; shot a01
-ax key 40; ax type 'if name:'; shot a02
-ax key 40; ax type 'msg = "hi " + name'; shot a03
-ax key 40; ax type 'for c in msg:'; shot a04
-ax key 40; ax type 'print(c)'; shot a05
-ax key 40; ax type 'return msg'; sleep 1; shot a06
-ax key 40; ax key 40; ax type 'x = 1'; shot a07
-for i in 1 2 3 4 5 6 7 8; do ax key 40; ax type "y$i = $i"; done; shot a08
-sleep 1; shot a09
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ax key 40; ax type "    z$i = $i"; done; shot a10
-sleep 1; shot a11
-ax gesture scroll-up --udid "$UDID"; sleep 0.5; shot a12
+# seq=1796851904
+axe key-combo --help 2>&1 | grep -E "axe key-combo|--" | head -12
+sleep 4; shot b00
+ax key-combo --modifiers 227 --key 4 ; sleep 1; ax key 42; sleep 2; shot b01
+t() { ax type "$1"; sleep 2; ax key 41; }
+t 'def f(x):'; ax key 40; sleep 2; shot b02
+t 'if x > 0:'; ax key 40; sleep 2; shot b03
+t 'return x'; ax key 40; sleep 2; shot b04
+ax key 42; sleep 2; shot b05
+t 'return -x'; ax key 40; ax key 40; sleep 2; shot b06
+t 'for i in range(3):'; ax key 40; sleep 2; shot b07
+t 'print(f(i))'; sleep 2; shot b08
+ax key 40; sleep 3; shot b09
+ui b09ui
