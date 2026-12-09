@@ -76,7 +76,15 @@ jobs:
           echo "APP=$PWD/$APP" >> $GITHUB_ENV
 
       - name: Avvia simulatore e app
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          step() { echo "### $1"; echo "status=starting step=$1 time=$(date +%H:%M:%S)" > /tmp/out/status.txt; /tmp/push_out.sh || true; }
+          # esegue un comando con un limite di secondi
+          lim() { local s=$1; shift; "$@" & local p=$!; ( sleep $s; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local rc=$?; kill $w 2>/dev/null; return $rc; }
+          step scelta_simulatore
+          xcrun simctl list devices available | grep -i ipad | tee /tmp/out/devices.txt
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json,sys
           want='${{ inputs.dispositivo || 'iPad Pro 13-inch' }}'
@@ -84,17 +92,22 @@ jobs:
           devs=[x for k,v in d.items() if 'iOS' in k for x in v]
           pick=[x for x in devs if x['name'].startswith(want)] or [x for x in devs if x['name'].startswith('iPad')] or devs
           print(pick[-1]['udid'])")
-          xcrun simctl list devices available | grep "$UDID"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
-          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --terminate-running-process --stdout=/tmp/app.out --stderr=/tmp/app.err "$UDID" "$BUNDLE"
           echo "UDID=$UDID" >> $GITHUB_ENV
+          step boot
+          lim 240 xcrun simctl boot "$UDID" || true
+          lim 300 xcrun simctl bootstatus "$UDID" -b || echo "bootstatus non completato, continuo"
+          step install
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           echo "BUNDLE=$BUNDLE" >> $GITHUB_ENV
+          lim 180 xcrun simctl install "$UDID" "$APP"
+          step launch
+          touch /tmp/app.out /tmp/app.err
+          lim 60 xcrun simctl launch --terminate-running-process --stdout=/tmp/app.out --stderr=/tmp/app.err "$UDID" "$BUNDLE" || echo "launch: rc=$?"
+          ( open -a Simulator --args -CurrentDeviceUDID "$UDID" >/dev/null 2>&1 & ) || true
+          step launched
 
       - name: Sessione di controllo remoto
+        if: always() && env.UDID != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
