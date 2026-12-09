@@ -24,7 +24,7 @@ concurrency:
 jobs:
   sim:
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
 
@@ -161,7 +161,7 @@ jobs:
                 find /tmp/out -mindepth 1 -maxdepth 1 ! -name 'axe_help.txt' ! -name 'build_warnings.txt' -exec rm -rf {} +
                 ( source /tmp/helpers.sh; source /tmp/cmd.sh ) > /tmp/out/result.txt 2>&1 &
                 PID=$!
-                ( sleep 480; kill $PID 2>/dev/null ) & WD=$!
+                WDS=$(sed -n '2s/^# *watchdog=\([0-9]*\).*/\1/p' /tmp/cmd.sh); ( sleep ${WDS:-480}; kill $PID 2>/dev/null ) & WD=$!
                 wait $PID; RC=$?; kill $WD 2>/dev/null || true
                 ( source /tmp/helpers.sh; shot final; logs )
                 ALIVE=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -c "$BUNDLE" || true)
