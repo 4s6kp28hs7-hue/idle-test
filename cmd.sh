@@ -1,4 +1,4 @@
-# seq=1796899406
+# seq=1796900799
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,13 +45,5 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-sleep 40
-PID=$(pgrep -f "Idle.app/Idle" | head -1); echo "pid=$PID"
-ps -o pid,%cpu,%mem,command -p $PID | cut -c1-120
-top -l 3 -s 2 -pid $PID -stats pid,cpu,th,command | tail -3
-sample $PID 10 -file /tmp/sample1.txt >/dev/null 2>&1
-cp /tmp/sample1.txt "$OUT/sample_idle.txt"
-awk '/Sort by top of stack/,0' /tmp/sample1.txt | head -60 > "$OUT/sample_top.txt"
-ps -M $PID | wc -l
-for p in $(pgrep -f "WebContent|com.apple.WebKit" | head -5); do ps -o pid,%cpu,command -p $p | tail -1 | cut -c1-150; done
-shot cpu0
+i=0
+for x in 48 87 143 202 241 278 331 387; do i=$((i+1)); tapc $x 49; sleep 2; shot mn$i; labels mn$i; tm key 41; sleep 1; done
