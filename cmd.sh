@@ -1,4 +1,4 @@
-# seq=1796897282
+# seq=1796897352
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,8 +45,6 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-cmdk() { cliclick kd:cmd t:"$1" ku:cmd; }
-tapc 150 265; sleep 4; shot z0
-cmdk r; sleep 25; shot z1
-tapc 600 1250; sleep 1; tm key-combo --modifiers 227 --key 14; sleep 1
-cmdk r; sleep 6; shot z2
+i=0
+run() { i=$((i+1)); n=$(printf %02d $i); tapc 700 330; sleep 0.5; tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; shot "c${n}a"; tm key 40; sleep ${2:-3}; shot "c${n}b"; tm key 41; sleep 0.7; tm key 41; sleep 0.5; echo "c$n = $1"; }
+for c in "Error Sound: Play" "TODO Tree: Show" "Pomodoro: Start" "File Header: Insert" "Pets: Throw the Ball" "Pets: Give a Treat" "Bookmarks: Toggle" "Bookmarks: List All" "Trailing Spaces: Delete" "Change Case: Pick" "Sort Lines: Sort" "Python Snippets: Insert" "Emoji: Insert" "Lorem Ipsum: Insert Sentence" "Insert: Date and Time" "Auto Run: Toggle" "Code Stats: Show" "Read Aloud: Read" "Quick Notes: Add" "Quick Notes: Open" "Zen of Python: Show" "Regex: Test on File" "Flashcards: Study" "Snippets: Insert" "Exam Timer: Start" "Pomodoro: Start"; do run "$c" 3; done
