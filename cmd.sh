@@ -1,4 +1,4 @@
-# seq=1796900799
+# seq=1796901328
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,5 +45,31 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-i=0
-for x in 48 87 143 202 241 278 331 387; do i=$((i+1)); tapc $x 49; sleep 2; shot mn$i; labels mn$i; tm key 41; sleep 1; done
+mi() { tapc 600 200; sleep 0.7; tapc $1 49; sleep 1.5; tapc $2 $3; sleep 3; shot "mi_$4"; tm key 41; sleep 0.5; tm key 41; sleep 0.5; }
+mi 48 100 78 f_newfile
+mi 48 140 104 f_newnb
+mi 48 100 226 f_save
+mi 48 140 252 f_share
+mi 48 120 287 f_prefs
+mi 48 96 322 f_closeed
+mi 87 108 225 e_find
+mi 87 108 252 e_replace
+mi 87 108 287 e_findfiles
+mi 143 185 227 s_copydown
+mi 143 185 338 s_cursorbelow
+mi 143 185 365 s_nextocc
+mi 143 185 427 s_column
+mi 202 223 243 v_chat
+mi 202 223 268 v_browser
+mi 202 223 495 v_maxpanel
+mi 202 223 522 v_pdf
+mi 202 223 598 v_minimap
+mi 202 223 738 v_twocol
+mi 241 270 138 g_file
+mi 241 270 165 g_line
+mi 278 330 105 r_nodebug
+mi 278 330 330 r_bp
+mi 331 365 192 t_restart
+mi 331 365 217 t_interp
+mi 387 443 78 h_allcmd
+mi 387 443 165 h_about
