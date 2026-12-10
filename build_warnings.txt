@@ -1,0 +1,2 @@
+2026-12-10 15:52:29.117 appintentsmetadataprocessor[10560:30927] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+warning: Skipping duplicate build file in Compile Sources build phase: /Users/runner/work/idle-test/idle-test/idle-pro.swiftpm/Assets.xcassets (in target 'Idle' from project 'Idle')

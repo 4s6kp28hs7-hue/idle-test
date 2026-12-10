@@ -1,0 +1,619 @@
+OVERVIEW: Automate iOS simulators and connected iPhones and iPads.
+
+Every command needs --udid; AXe never picks a device. Coordinates are points in
+the current orientation, the units axe displays reports. A failure prints
+Error: <message> to stderr and exits nonzero.
+
+Put --output json before the command for one JSON result object; agent mode
+prints JSON by default. After screenshot and record-video, --output is the file
+path.
+
+Examples:
+  axe list-simulators
+  axe describe-ui --udid <UDID>
+  axe tap --label Continue --udid <UDID>
+  axe --output json screenshot --udid <UDID> --output screen.png
+
+USAGE: axe <subcommand>
+
+OPTIONS:
+  --version               Show the version.
+  -h, --help              Show help information.
+
+SUBCOMMANDS:
+  describe-ui             Print the accessibility tree as JSON.
+  list-simulators         List every simulator with its UDID and state.
+  displays                Show a simulator's screens, their sizes in points,
+                          the active one and the hinge angle.
+  settings                Read and change device settings, the simulated
+                          location and the status bar.
+  list-devices            List the physical iPhones and iPads that Xcode knows,
+                          with any readiness problems.
+  doctor                  Check whether a simulator or physical device is ready
+                          for AXe.
+  device-port             Save a physical device's service directory port when
+                          AXe cannot find it.
+  shutdown                Shut down one simulator and confirm that it stopped.
+  clipboard               Copy text to a simulator's clipboard.
+  init                    Install the AXe skill for AI clients.
+  agent                   Reach a natural-language goal on a simulator with
+                          TypeSafe AI.
+  tap                     Tap a point, or an element found by accessibility.
+  slider                  Set a slider to a percentage and confirm the new
+                          value.
+  hinge                   Read or set the iPhone Duo hinge angle.
+  rotate                  Rotate the iPhone Duo or a physical device left or
+                          right.
+  type                    Type text on the simulator's keyboard layout.
+  swipe                   Swipe in a straight line from one point to another.
+  drag                    Drag from one point to another with explicit touch
+                          moves.
+  draw                    Move one finger through a list of points to draw a
+                          line or shape.
+  button                  Press a hardware button.
+  key                     Press one key by HID keycode.
+  key-sequence            Press several keys in order by HID keycode.
+  key-combo               Press a key while holding modifier keys.
+  touch                   Send a touch down, a touch up, or both, at one point.
+  gesture                 Perform a preset swipe, a pinch or another
+                          multi-touch gesture.
+  stream-video            Stream screen frames to stdout until stopped.
+  record-video            Record the screen to an H.264 MP4 file.
+  screenshot              Save a PNG screenshot and print its path.
+  batch                   Run input steps in order in one command.
+  serve                   Run AXe commands from standard input against one
+                          simulator, one per line.
+  remote                  Serve this Mac's simulators and builds to the AXe
+                          Mirror app on an iPhone or iPad.
+
+  See 'axe help <subcommand>' for detailed help.
+===== tap =====
+OVERVIEW: Tap a point, or an element found by accessibility.
+
+Pass -x and -y, or one of --id, --label and --value; --element-type narrows a
+selector. On success it prints the tapped point. --hold makes a long press,
+--count 2 a double tap and --touches 2 a two-finger tap, on a point or on an
+element.
+
+Examples:
+  axe tap -x 200 -y 400 --udid <UDID>
+  axe tap --id SaveButton --element-type Button --udid <UDID>
+  axe tap --label Done --wait-timeout 5 --udid <UDID>
+  axe tap --label Photo --hold 1 --udid <UDID>          # long press
+  axe tap --id Map --count 2 --udid <UDID>              # double tap
+  axe tap --id Canvas --touches 2 --udid <UDID>         # two-finger tap
+
+USAGE: axe tap [<options>] --udid <udid>
+
+OPTIONS:
+  --semantic-press        Press the native CheckBox or Button with this --id
+                          through accessibility. A CheckBox must change value;
+                          a Button is confirmed by the app accepting the press.
+                          Simulators need --input-mode selected, or --agent
+                          with a --ref or --id; physical devices take a
+                          CheckBox only.
+  -x <x>                  X coordinate of the tap in points.
+  -y <y>                  Y coordinate of the tap in points.
+  --id <id>               Tap the element with this accessibility identifier.
+  --label <label>         Tap the element with this accessibility label.
+  --value <value>         Tap the element with this accessibility value.
+  --label-contains <label-contains>
+                          Agent only: tap the one element whose label contains
+                          this text (case-sensitive).
+  --label-regex <label-regex>
+                          Agent only: tap the one element whose label matches
+                          this regular expression, at most 128 bytes.
+  --frame <frame>         Agent only: keep selector matches inside these bounds
+                          in points, such as minY=100,maxY=400.
+  --element-type <element-type>
+                          Only match elements of this accessibility type, such
+                          as Button or Switch.
+  --pre-delay <pre-delay> Seconds to wait before the tap, 0 to 10.
+  --post-delay <post-delay>
+                          Seconds to wait after the tap, 0 to 10.
+  --hold <hold>           Seconds the finger stays down, above 0 to 10: a long
+                          press.
+  --count <count>         Taps in a row, 1 or 2; 2 is a double tap. (default: 1)
+  --touches <touches>     Fingers, 1 or 2; 2 is a two-finger tap, 40 points
+                          apart around the point. (default: 1)
+  --tap-style <tap-style> Event style: automatic touches switches and sends a
+                          simulator tap otherwise; physical always touches;
+                          simulator always sends a simulator tap. Default
+                          automatic, or physical with selected input or
+                          --agent. (values: automatic, simulator, physical)
+  --wait-timeout <wait-timeout>
+                          Seconds to wait for an --id, --label or --value match
+                          to appear; at most 30 with selected input. (default:
+                          0.0)
+  --poll-interval <poll-interval>
+                          Seconds between accessibility reads while waiting
+                          (default 0.25; 0.05 to 30 with selected input).
+  --udid <udid>           UDID of the simulator or physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --expected-pid <expected-pid>
+                          Selected or agent: require this frontmost app PID.
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== swipe =====
+OVERVIEW: Swipe in a straight line from one point to another.
+
+With --agent, swipe inside an element with --ref and --direction instead of
+coordinates.
+
+Examples:
+  axe swipe --start-x 200 --start-y 600 --end-x 200 --end-y 300 --udid <UDID>
+  axe swipe --start-x 350 --start-y 400 --end-x 50 --end-y 400 --udid <UDID>
+
+USAGE: axe swipe [<options>] --udid <udid>
+
+OPTIONS:
+  --start-x <start-x>     Start X in points.
+  --start-y <start-y>     Start Y in points.
+  --end-x <end-x>         End X in points.
+  --end-y <end-y>         End Y in points.
+  --duration <duration>   Seconds the swipe takes (default 1).
+  --delta <delta>         Largest distance between touch samples in points
+                          (default 50). Samples also come at least every 20 ms.
+  --pre-delay <pre-delay> Seconds to wait before the swipe, 0 to 10.
+  --post-delay <post-delay>
+                          Seconds to wait after the swipe, 0 to 10.
+  --udid <udid>           UDID of the simulator or physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --until-id <until-id>   Repeat the scroll until the element with this
+                          accessibility identifier is on screen.
+  --until-label <until-label>
+                          Repeat the scroll until an element with this
+                          accessibility label is on screen.
+  --max-swipes <max-swipes>
+                          With --until-id or --until-label: the most scrolls to
+                          make, 1 to 50 (default 10).
+  --verbose               Print the full input receipt as JSON where available.
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --expected-pid <expected-pid>
+                          Agent only: require this frontmost app PID.
+  --direction <direction> Agent only: swipe up, down, left or right inside the
+                          --ref element.
+  --distance <distance>   Agent only: fraction of the element to cross, above 0
+                          to 1 (default 1).
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== type =====
+OVERVIEW: Type text on the simulator's keyboard layout.
+
+Pass the text as an argument, with --stdin or with --file. AXe sends key
+presses to the focused field, choosing the keys from the simulator's own
+hardware keyboard layout, so German, French and other keyboards type what you
+pass. A character the layout has no key for, such as 日 on German, fails before
+anything is typed. An app keeps the layout it was launched with: after changing
+the simulator's keyboards, relaunch the app or name the layout with --layout.
+--layout us sends US key positions whatever the simulator is set to. On a
+physical device, which does not report the keyboard in use, --layout auto is
+unavailable: name the layout, or AXe sends US key positions. Without --agent,
+type returns once the keys are sent and reads nothing back: iOS takes about 6
+ms a character, so text of a few hundred characters can still be arriving when
+it returns. With --agent, AXe checks that the --ref field still has focus
+before the first key and as typing goes on, then returns the new screen as
+JSON; it is slower (about 2 s for a few words, 4.5 s for 256 characters) and
+takes at most 256 UTF-8 bytes, as physical devices and selected input do. With
+--agent, --focus taps the --ref field before typing.
+
+Examples:
+  axe type 'Hello, world!' --udid <UDID>
+  printf 'line one\nline two' | axe type --stdin --udid <UDID>
+  axe type --file message.txt --udid <UDID>
+  axe type 'Grüße an @alle' --udid <UDID>
+  axe type 'user@example.com' --layout us --udid <UDID>
+
+USAGE: axe type [<options>] [<text>] --udid <udid>
+
+ARGUMENTS:
+  <text>                  Text to type.
+
+OPTIONS:
+  --stdin                 Read the text from standard input.
+  --file <file>           Read the text from this file.
+  --udid <udid>           UDID of the simulator or physical device.
+  --focus                 Agent only: tap the --ref TextField and wait for
+                          focus before typing.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --expected-pid <expected-pid>
+                          Selected or agent: require this frontmost app PID.
+  --focus-id <focus-id>   ID of the focused TextField (required when selected).
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --layout <layout>       Hardware keyboard layout: auto (simulator default,
+                          read the simulator's keyboard settings), us (US key
+                          positions, physical device default), or a layout iOS
+                          ships, such as German, French or British.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== key =====
+OVERVIEW: Press one key by HID keycode.
+
+Common keycodes: 40 Return, 41 Escape, 42 Backspace, 43 Tab, 44 Space, 4 to 29
+the letters a to z. With --agent, pass the --snapshot-id and --ref of the
+focused TextField, or of a web field (wN), which AXe taps first so the caret is
+at the end of its text.
+
+Examples:
+  axe key 40 --udid <UDID>
+  axe key 42 --duration 1 --udid <UDID>
+
+USAGE: axe key [<options>] <keycode> --udid <udid>
+
+ARGUMENTS:
+  <keycode>               HID keycode, 0 to 255.
+
+OPTIONS:
+  --duration <duration>   Seconds to hold the key, up to 10; not with --agent.
+  --udid <udid>           UDID of the simulator or physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --expected-pid <expected-pid>
+                          Selected or agent: require this frontmost app PID.
+  --focus-id <focus-id>   ID of the focused TextField (required when selected).
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== button =====
+OVERVIEW: Press a hardware button.
+
+Physical devices support home, siri and lock; lock needs --allow-lock, and you
+must unlock the device yourself.
+
+Examples:
+  axe button home --udid <UDID>
+  axe button lock --duration 2 --udid <UDID>
+  axe button siri --udid <UDID>
+
+USAGE: axe button <button-type> [--duration <duration>] --udid <udid> [--allow-lock] [--input-mode <input-mode>] [--screen-id <screen-id>] [--screen-uuid <screen-uuid>] [--verbose]
+
+ARGUMENTS:
+  <button-type>           Button to press. (values: apple-pay, home, lock,
+                          side-button, siri)
+
+OPTIONS:
+  --duration <duration>   Seconds to hold the button, up to 10.
+  --udid <udid>           UDID of the simulator or physical device.
+  --allow-lock            Allow the lock button on a physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== gesture =====
+OVERVIEW: Perform a preset swipe, a pinch or another multi-touch gesture.
+
+Presets: scroll-up, scroll-down, scroll-left, scroll-right,
+swipe-from-left-edge, swipe-from-right-edge, swipe-from-top-edge,
+swipe-from-bottom-edge and swipe-from-top-right-corner (Control Centre). A
+scroll preset moves 200 points, or the fraction of the screen given by
+--distance. With --until-id or --until-label it repeats until that element is
+on screen, and stops early when the content reaches its end; --inside-id or
+--inside-label scrolls inside one element instead of the screen. Physical
+devices do not support swipe-from-right-edge.
+
+Coordinate gestures take points in the current orientation:
+  pinch             --scale, and optionally -x/-y and --radius
+  double-tap        -x/-y
+  rotate            -x/-y, --radius, --degrees
+  two-finger-tap    -x/-y, --x2/--y2
+  two-finger-hold   -x/-y, --x2/--y2, --hold
+  two-finger-swipe  -x/-y, --x2/--y2, --end-x/--end-y, --end-x2/--end-y2
+
+A pinch without -x/-y uses the centre of the screen, and without --radius a
+quarter of its shorter side, or less so that both ends stay 16 points inside
+the screen. With --agent, double-tap and pinch act on --ref instead of
+coordinates.
+
+Examples:
+  axe gesture scroll-up --udid <UDID>
+  axe gesture pinch --scale 2 --udid <UDID>
+  axe gesture rotate -x 200 -y 400 --radius 80 --degrees 90 --udid <UDID>
+  axe gesture swipe-from-left-edge --udid <UDID>
+
+USAGE: axe gesture [<options>] <gesture> --udid <udid>
+
+ARGUMENTS:
+  <gesture>               A preset or a coordinate gesture, listed above.
+
+OPTIONS:
+  -x <x>                  Centre or first contact X in points.
+  -y <y>                  Centre or first contact Y in points.
+  --radius <radius>       pinch, rotate: start radius in points; required for
+                          rotate and agent pinch.
+  --scale <scale>         pinch: end radius divided by start radius, not 1;
+                          above 1 zooms in.
+  --degrees <degrees>     rotate: clockwise angle in degrees, -360 to 360, not
+                          0.
+  --x2 <x2>               Two-finger gestures: second contact X in points.
+  --y2 <y2>               Two-finger gestures: second contact Y in points.
+  --end-x <end-x>         two-finger-swipe: end X of the first contact.
+  --end-y <end-y>         two-finger-swipe: end Y of the first contact.
+  --end-x2 <end-x2>       two-finger-swipe: end X of the second contact.
+  --end-y2 <end-y2>       two-finger-swipe: end Y of the second contact.
+  --hold <hold>           Seconds each touch is held, above 0 to 10; required
+                          for two-finger-hold.
+  --interval <interval>   double-tap: seconds between the taps, above 0 to 10
+                          (default 0.1).
+  --edge-inset <edge-inset>
+                          Edge presets: start distance from the edge in points
+                          (default 20).
+  --distance <distance>   Scroll presets: length as a fraction of the screen,
+                          0.05 to 0.95 (default 200 points).
+  --until-id <until-id>   Repeat the scroll until the element with this
+                          accessibility identifier is on screen.
+  --until-label <until-label>
+                          Repeat the scroll until an element with this
+                          accessibility label is on screen.
+  --max-swipes <max-swipes>
+                          With --until-id or --until-label: the most scrolls to
+                          make, 1 to 50 (default 10).
+  --inside-id <inside-id> Scroll presets: scroll inside the element with this
+                          accessibility identifier, not the screen.
+  --inside-label <inside-label>
+                          Scroll presets: scroll inside the element with this
+                          accessibility label, not the screen.
+  --screen-width <screen-width>
+                          Presets: screen width in points, up to 2000. Defaults
+                          to the measured screen in the current orientation, or
+                          390 where it is not measured (see README).
+  --screen-height <screen-height>
+                          Presets: screen height in points, up to 3000.
+                          Defaults to the measured screen in the current
+                          orientation, or 844 where it is not measured (see
+                          README).
+  --duration <duration>   Seconds the motion takes, above 0 to 10 (default 0.5
+                          scroll, 0.3 edge, 0.6 pinch, rotate,
+                          two-finger-swipe).
+  --delta <delta>         Distance between touch samples in points, up to 200
+                          (default 25 scroll, 50 edge, 5 pinch, rotate,
+                          two-finger-swipe). Scroll and edge swipes also sample
+                          at least every 20 ms.
+  --pre-delay <pre-delay> Seconds to wait before the gesture, 0 to 10.
+  --post-delay <post-delay>
+                          Seconds to wait after the gesture, 0 to 10.
+  --udid <udid>           UDID of the simulator or physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --expected-pid <expected-pid>
+                          Agent only: require this frontmost app PID.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== touch =====
+OVERVIEW: Send a touch down, a touch up, or both, at one point.
+
+--down with --up makes one press held for --delay seconds, such as a long
+press; a standalone physical-device touch needs both. With --input-mode
+selected, --down prints a contact token: pass it as --contact-token to move the
+contact (--down) or lift it (--up). With --agent, --ref replaces -x and -y.
+
+Examples:
+  axe touch -x 100 -y 200 --down --up --udid <UDID>
+  axe touch -x 100 -y 200 --down --up --delay 1.0 --udid <UDID>    # long press
+  axe touch -x 100 -y 200 --down --udid <UDID>
+  axe touch -x 100 -y 200 --up --udid <UDID>
+
+USAGE: axe touch [<options>] --udid <udid>
+
+OPTIONS:
+  -x <x>                  X coordinate in points.
+  -y <y>                  Y coordinate in points.
+  --down                  Touch down.
+  --up                    Touch up.
+  --delay <delay>         Seconds between down and up, 0 to 10 (default 0.1);
+                          needs --down and --up.
+  --udid <udid>           UDID of the simulator or physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --expected-pid <expected-pid>
+                          Agent only: require this frontmost app PID.
+  --contact-token <contact-token>
+                          Selected input only: contact token printed by an
+                          earlier --down.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== describe-ui =====
+OVERVIEW: Print the accessibility tree as JSON.
+
+--point prints only the element at one point. With --agent it prints a compact
+snapshot whose refs other agent commands act on; see the AXe skill. --agent
+--web also lists the links, buttons and fields of web pages on screen (web
+views, Safari, sign-in sheets) as w refs that tap and type act on.
+
+Examples:
+  axe describe-ui --udid <UDID>
+  axe describe-ui --point 200,400 --udid <UDID>
+  axe describe-ui --agent --view navigation --udid <UDID>
+  axe describe-ui --agent --web --udid <UDID>
+
+USAGE: axe describe-ui [<options>] --udid <udid>
+
+OPTIONS:
+  --udid <udid>           UDID of the simulator or physical device.
+  --point <x,y>           Describe only the element at x,y in points.
+  --minimal-keys          Read only label, identifier, value, frame, role, role
+                          description, type and enabled state, which is faster.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --expected-pid <expected-pid>
+                          Selected or agent: require this frontmost app PID.
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --verbose               Print the full input receipt as JSON where available.
+  --since-screen-hash <since-screen-hash>
+                          Agent only: return a short unchanged result while the
+                          screen still has this hash.
+  --row-offset <row-offset>
+                          Agent only: first row to return, 0 to 12288; pass
+                          --snapshot-id for later pages.
+  --row-limit <row-limit> Agent only: rows to return, 1 to 64 (default 64).
+  --read-ref <read-ref>   Agent only: read one field of this ref without input;
+                          needs --snapshot-id.
+  --text-field <text-field>
+                          --read-ref field: label (default), value, id or
+                          custom-actions.
+  --text-offset <text-offset>
+                          --read-ref: first Unicode scalar to return (default
+                          0).
+  --text-limit <text-limit>
+                          --read-ref: Unicode scalars to return, 1 to 4096
+                          (default 1024).
+  --web                   Agent only: also list the controls of web pages on
+                          screen as w refs. Later actions on this snapshot keep
+                          reading them.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== key-sequence =====
+OVERVIEW: Press several keys in order by HID keycode.
+
+Each key is pressed and released before the next. With --agent, pass the
+--snapshot-id and --ref of the focused TextField, or of a web field (wN), which
+AXe taps first so the caret is at the end of its text.
+
+Examples:
+  axe key-sequence --keycodes 11,8,15,15,18 --udid <UDID>    # hello
+  axe key-sequence --keycodes 42,42,42 --delay 0.2 --udid <UDID>
+
+USAGE: axe key-sequence [<options>] --keycodes <keycodes> --udid <udid>
+
+OPTIONS:
+  --keycodes <keycodes>   Comma-separated HID keycodes, 0 to 255, at most 100.
+  --delay <delay>         Seconds between keys, 0 to 5 (default 0.1).
+  --udid <udid>           UDID of the simulator or physical device.
+  --input-mode <input-mode>
+                          Input route: legacy, or selected to bind one screen
+                          and check the target before input. (default: legacy)
+  --screen-id <screen-id> Selected input: refuse unless this screen is active.
+  --screen-uuid <screen-uuid>
+                          Selected input: that screen's UUID from axe displays;
+                          pass both.
+  --verbose               Print the full input receipt as JSON where available.
+  --expected-pid <expected-pid>
+                          Selected or agent: require this frontmost app PID.
+  --focus-id <focus-id>   ID of the focused TextField (required when selected).
+  --agent                 Agent mode: act on snapshot refs, check the target is
+                          unchanged before input, and print the new screen as
+                          JSON.
+  --view <view>           Agent only: result detail; reading by default.
+                          (values: navigation, reading, full)
+  --snapshot-id <snapshot-id>
+                          Agent only: snapshot ID from the latest capture.
+  --ref <ref>             Agent only: a ref from that snapshot, such as e12, or
+                          w3 for a web control.
+  --version               Show the version.
+  -h, --help              Show help information.
+

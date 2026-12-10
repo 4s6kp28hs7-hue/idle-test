@@ -1,0 +1,1 @@
+/tmp/cmd.sh: line 33: 16166 Terminated: 15          ( sleep 70; kill -9 $p 2> /dev/null )
