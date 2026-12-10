@@ -1,4 +1,4 @@
-# seq=1796896532
+# seq=1796896580
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,7 +45,13 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-labels ex0
-tm key-combo --modifiers 227,225 --key 9; sleep 2; tm type 'TODO'; sleep 4; shot l1     # ⇧⌘F
+tapc 221 113; sleep 2; tm type 'nuovo.py'; tm key 40; sleep 3; shot m1
+tapc 245 113; sleep 2; tm type 'dir2'; tm key 40; sleep 3; shot m2
+# pressione lunga su np_plot.py per il menu contestuale
+o=$(python3 -c "
+W=$WW;H=$WH;s=W/1032;ch=1376*s;top=$WY+H-ch
+print(f'{round($WX+120*s)},{round(top+330*s)}')"); osascript -e 'tell application "Simulator" to activate'; cliclick dd:$o w:1500 du:$o; sleep 2; shot m3
+labels m3
 tm key 41; sleep 1
-tapc 27 67; sleep 1.5
+tapc 182 1297; sleep 2; tapc 182 1319; sleep 2; shot m4
+tapc 293 113; sleep 2; shot m5
