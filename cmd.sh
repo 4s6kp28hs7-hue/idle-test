@@ -1,4 +1,4 @@
-# seq=1796920854
+# seq=1796920905
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -48,5 +48,5 @@ L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
 dragc() { local o=$(python3 -c "
 W=$WW;H=$WH;s=W/1032;ch=1376*s;top=$WY+H-ch
 print(f'{round($WX+$1*s)},{round(top+$2*s)} {round($WX+(($1+$3)/2)*s)},{round(top+(($2+$4)/2)*s)} {round($WX+$3*s)},{round(top+$4*s)}')"); set -- $o; osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1; cliclick dd:$1 w:150 m:$2 w:150 m:$3 w:300 du:$3; }
-tapc 650 119; sleep 1.5; tm type 'example.com'; sleep 1; tm key 40; sleep 10; shot bw2
-tapc 330 119; sleep 4; shot bw3
+tapc 370 84; sleep 2; tapc 27 67; sleep 2; tapc 150 179; sleep 3; tapc 27 67; sleep 2
+shot z0; labels z0
