@@ -1,4 +1,4 @@
-# seq=1796897887
+# seq=1796898046
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -46,8 +46,16 @@ pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; slee
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
 qo() { tm key-combo --modifiers 227 --key 19; sleep 1.5; tm type "$1"; sleep 2; tm key 40; sleep 3; }
-qo debug_test; shot v00
-tm key-combo --modifiers 226,227 --key 25; sleep 25; shot v01; labels v01
-tm key 41; sleep 1
-tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type 'Open Keyboard Shortcuts'; sleep 2; tm key 40; sleep 4; shot v02
-tm key-combo --modifiers 227,225 --key 4; sleep 6; shot v03; labels v03
+pc() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; tm key 40; sleep 3; }
+qo long_test; tapc 700 200; sleep 1
+tm key-combo --modifiers 227 --key 9; sleep 1.5; tm type 'return'; sleep 2; shot ed1
+tm key-combo --modifiers 226,227 --key 9; sleep 2; tm type 'restituisci'; sleep 1; shot ed2
+tm key 41; sleep 1; tm key 41
+pc 'Fold All'; shot ed3
+pc 'Unfold All'; tapc 600 220; sleep 1
+tm key-combo --modifiers 227 --key 7; sleep 0.5; tm key-combo --modifiers 227 --key 7; sleep 0.5; tm key-combo --modifiers 227 --key 7; sleep 1; shot ed4
+tm key 41; sleep 0.5
+tm key-combo --modifiers 227 --key 46; sleep 0.5; tm key-combo --modifiers 227 --key 46; sleep 1.5; shot ed5
+tm key-combo --modifiers 227 --key 45; sleep 0.5; tm key-combo --modifiers 227 --key 45; sleep 1
+tm key-combo --modifiers 227 --key 49; sleep 3; shot ed6
+tm key-combo --modifiers 227 --key 56; sleep 1; shot ed7
