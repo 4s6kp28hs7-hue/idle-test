@@ -1,4 +1,4 @@
-# seq=1796919650
+# seq=1796919745
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,7 +45,7 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-tapc 530 492; sleep 5; shot p5
-tm swipe --start-x 850 --start-y 600 --end-x 850 --end-y 250 --duration 0.4; sleep 2; shot p6
-tapc 150 179; sleep 3; shot p7
-tapc 150 135; sleep 3; shot p8
+xcrun simctl terminate "$UDID" "$BUNDLE"; sleep 2
+xcrun simctl spawn "$UDID" defaults write "$BUNDLE" ext.installed.v1 -array idle.error-lens idle.error-sound idle.bruh idle.confetti idle.word-count idle.todo-tree idle.pomodoro idle.file-header idle.coding-time idle.power-mode idle.pets idle.rubber-duck idle.motivator idle.daily-goal idle.bookmarks idle.better-comments idle.trailing-spaces idle.change-case idle.sort-lines idle.python-snippets idle.emoji idle.lorem idle.insert-tools idle.pep8 idle.json-tools idle.spell idle.indent idle.auto-run idle.wpm idle.clock idle.code-stats idle.last-edited idle.read-aloud idle.run-streak idle.quick-notes idle.color-info idle.zen idle.regex idle.break-reminder idle.flashcards idle.complexity idle.snippets idle.exam-timer 
+relaunch; sleep 30
+tapc 27 259; sleep 3; shot xs0; labels xs0
