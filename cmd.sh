@@ -1,4 +1,4 @@
-# seq=1796895822
+# seq=1796895960
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,12 +45,11 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-cmdk() { cliclick kd:cmd t:"$1" ku:cmd; }
-op() { tapc 120 $1; sleep 2; }
-tapc 864 1344; sleep 8; shot g1
-cmdk w; sleep 1
-op 199; sleep 1
-tapc 352 156; sleep 1; shot g2
-tm key 62; sleep 25; shot g3; labels g3
-tapc 600 156; sleep 1; tm key 67; sleep 4; shot g4
-tm key 67; sleep 4; shot g5
+tapc 461 86; sleep 4; shot h1          # Step Into
+tapc 485 86; sleep 4; shot h2          # Step Out
+tapc 509 86; sleep 4; shot h3          # Step Back
+tapc 413 86; sleep 5; shot h4          # Continue
+tapc 528 1117; sleep 2; tapc 600 1300; sleep 1; tm type 'k * 10'; tm key 40; sleep 3; tm type 'tot'; tm key 40; sleep 3; shot h5
+tapc 557 86; sleep 15; shot h6         # Restart
+tapc 581 86; sleep 4; shot h7          # Stop
+labels h7
