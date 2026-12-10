@@ -152,7 +152,7 @@ jobs:
           /tmp/push_out.sh
           LAST=0
           IDLE=0
-          LIMIT=$(( ${{ inputs.minuti_inattivita || '10' }} * 60 ))
+          LIMIT=$(( ${{ inputs.minuti_inattivita || '30' }} * 60 ))
           while true; do
             if git fetch -q origin sim-cmd 2>/dev/null && git show origin/sim-cmd:cmd.sh > /tmp/cmd.sh 2>/dev/null; then
               SEQ=$(head -1 /tmp/cmd.sh | sed -n 's/^# *seq=\([0-9]*\).*/\1/p')
