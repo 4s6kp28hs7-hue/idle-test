@@ -1,4 +1,4 @@
-# seq=1796894256
+# seq=1796894375
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,9 +45,18 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-tm key-combo --modifiers 227 --key 29; sleep 1    # cmd+z annulla
-tm key-combo --modifiers 227 --key 29; sleep 1
-tapc 500 1139; sleep 1.5; cliclick t:"echo uno" kp:return; sleep 2; shot k8
-tapc 900 1250; sleep 1.5; cliclick t:"echo due" kp:return; sleep 2; shot k9
-dbl 500 1139; sleep 1.5; cliclick t:"echo tre" kp:return; sleep 2; shot k10
-labels term
+ct() { cliclick t:"$1" kp:return; sleep ${2:-2}; }
+tapc 500 1250; sleep 1
+ct 'clear' 2
+ct 'echo "ciao mondo"'; ct 'pwd'; ct 'ls'; ct 'ls -la'; shot u1
+ct 'mkdir prova'; ct 'cd prova'; ct 'touch a.txt'; ct 'ls'; ct 'cd ..'; ct 'cat main.py' 3; shot u2
+ct 'clear'
+ct 'python3' 10; ct '2 ** 10'; ct 'import math; math.pi'; ct 'x = [1, 2, 3]'; ct 'sum(x)'; shot u3
+ct 'for i in range(3):' 1; ct '    print(i)' 1; ct '' 3; ct 'exit()' 3; shot u4
+ct 'clear'
+ct 'pip install six' 30; shot u5
+ct 'python3 -c "import six; print(six.__version__)"' 10; shot u6
+ct 'python3 main.py' 15; shot u7
+ct 'history' 2; ct 'help' 3; shot u8
+ct 'whoami'; ct 'date'; ct 'uname -a'; ct 'nonesiste'; shot u9
+cliclick kp:arrow-up; sleep 1; shot u10
