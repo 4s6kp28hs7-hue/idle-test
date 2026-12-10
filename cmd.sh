@@ -1,4 +1,4 @@
-# seq=1796895275
+# seq=1796895303
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,5 +45,8 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-D=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data); echo "D=$D"
-find "$D" -name "*.py" -not -path "*/Library/Caches/*" 2>/dev/null | head; find "$D/Documents" -maxdepth 3 | head -30
+D=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
+echo 'H4sIAAAAAAAAA+2aUW/bNhCA86xfcVAfKieqLcmS3aRZhi7zgAJZ06XeXrbAoGXaZi2RGkWl9oL89x1lp02Udt6A0tk6foBt6Y7i0SDvyBPZ7uwZJ0D6SVL/Is3f+jpMukEv7odh0Ed5vx8me5CYb9reXlUqIgH2pBDqr8pt0/9HaXcywWcjRUvVLlZmbOgO7sXx5/o/6sXh/f4Po6gf7EFgpjn3+Z/3/xOYsoxCVvGZgIJK4FVOJYMJA8lmxIepyCaMz3zIGWc5KQqUlYqlixWUqRRZ5kzoFKYV/4MJTkeht2wdOYCwKSzhBML1nWYqJLwDxkESPqMfCt6yhG/w8wzCD1JJVSU5LJ07N8+Wzn2LUdNiZNpit2mxa9pi3LQYm7aYNC0mpi32mhZ7pi32mxb7pi0+b1p8btriYdPioWmLYfAgBATGbT4MO8bjTvgg8IQmIo/h+N/uFGTGOGnPVZ4ZsrFl/g+COGnO/wEuCez8vwOO5+HJKSPiuIMXznFxsh4Oev4vpLgix53ixPQYtDwe6P+6m9vvSnM2tvp/t+n/YRzY9f9OSAUvRUbbmZh57rsSxML1IYID6LZeWL//+ml3eDEqMmEu+9/u/1HSa/p/H5cE1v93AMsLIZXO+osVkBJ44WxEOVF6XGRsjENDX2l1kSnH0YtXXrQzxsuCpNQLfOj5kAQtp5CMK8/N6YQRjCNSVHziTTNBlIcP5JRwXAm3fAwuWDbDMYfVektf11ayWleLFVMZ9dyScuGuJeVcvPdaNiB9cdD/x+u3f6xY8bERG1v8Pwx6QXP9H4dd6/+74NoBN6VZVrpH8Cvmntc6/6wlI7UqKErdnMjFRLznrl/rcqrIhCiCquubtagUlUzppga8fwJv9KISuFB0LMTit82z4OqRJmD/tsp9V4sv8auu6RPGUzGhG8N0SdNKYe49SjGuKNTyKss+2yhRqaJS9f+6/HQzdRyLQtiH6GMDl4/aonX8fJpiQvbUh2XrY2Mc0I/cqxXF7oJKTrOyoOlGAi4ned3OYqXmgnc3TZ2wssjIanSrfVNroeuuK9ctdPl4KiSGfdTHd+9HOeNCojRxbh57vFq+LO0ODieG6Z/gxmxsf//TjP9hEtn4vxOuXS7WEWEoclyyuVdCMR2QnvtweHljV1xfOe1OSqTC+Y2YOwigXfwf7f+j/wex3f/fBXf6PxeTKhMG3gNsjf9J1Oj/bhdFNv7vgE3GPqFcSQG3Y8FtATyB4fn350eQUpmSnNmZ4Kuk3WEckxKjB4C2+X/Yjx/k/72+9f9doFd/mAbXg8BzT/WdYpDOGbr8t+C2HF5rlbcp8VNFOBYgnDOYk7rI7Wu/qas3EuFaV3njg5IEwmBdklxJwlADByi6qWWufZv3bwDzPzquzB4A3O7/zff/URzZ/b+doI+0EEmJN/ZhvjmkItHlx7APc+hAdPc8inQcJRRqA0efb1l8PN8S+hBvnl6X0N8H65oXPkQftgZQTjKKiSZe2Ajw+Nzu/5e/mzr98zf8P+w+yP961v93wunF4OVwAMOX350NQHkEXr0etl44r16/HVwM9c05KPjl5dnPg7fghS3fi1D7dnA2OB1CWeUeacEPF+c/grKnBSwWi8VisVgsFovFYrFYLBaLxWKxWCwWi8VieTT+BMjF5HMAUAAA' | base64 -D | tar xzf - -C "$D/Documents/Python"
+ls -R "$D/Documents/Python" | head -20
+relaunch; sleep 25; shot w1
+tapc 27 67; sleep 1.5; shot w2
