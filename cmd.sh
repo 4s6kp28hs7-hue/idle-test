@@ -1,4 +1,4 @@
-# seq=1796898794
+# seq=1796898858
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,5 +45,9 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-tapc 256 637; sleep 3; shot pf2
-tm type 'Scuola'; sleep 1; tm key 40; sleep 3; shot pf3
+tapc 27 1253; sleep 1; tm key 41; sleep 1
+tapc 700 222; sleep 1; shot ln0
+tm key-combo --modifiers 226 --key 81; sleep 1.5; shot ln1          # ⌥↓ sposta riga giù
+tm key-combo --modifiers 226,225 --key 81; sleep 1.5; shot ln2      # ⇧⌥↓ copia riga giù
+tm key-combo --modifiers 227 --key 56; sleep 1.5; shot ln3          # ⌘/ commenta
+tm key-combo --modifiers 226,227 --key 81; sleep 0.5; tm key-combo --modifiers 226,227 --key 81; sleep 1; tm type 'X'; sleep 1.5; shot ln4   # ⌥⌘↓ cursori + X
