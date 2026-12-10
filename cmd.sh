@@ -1,4 +1,4 @@
-# seq=1796919441
+# seq=1796919547
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,4 +45,8 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-tapc 240 640; sleep 4; shot p3; labels p3
+DEV=~/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/AppGroup
+for g in "$DEV"/*; do id=$(plutil -extract MCMMetadataIdentifier raw "$g/.com.apple.mobile_container_manager.metadata.plist" 2>/dev/null); case "$id" in *LocalStorage*) G="$g"; echo "id=$id";; esac; done
+D=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
+mkdir -p "$G/File Provider Storage"; cp "$D/Documents/Python/esercizi.pdf" "$G/File Provider Storage/"; ls "$G/File Provider Storage"
+tapc 240 485; sleep 2; tapc 240 640; sleep 4; shot p4; labels p4
