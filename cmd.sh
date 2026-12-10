@@ -1,4 +1,4 @@
-# seq=1796920308
+# seq=1796920411
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,4 +45,4 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-tapc 980 1328; sleep 1.5; tapc 27 1300; sleep 3; shot ts4; labels ts4
+tapc 48 49; sleep 1.5; tapc 120 287; sleep 3; shot ts5; labels ts5
