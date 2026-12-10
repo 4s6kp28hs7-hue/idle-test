@@ -1,4 +1,4 @@
-# seq=1796896091
+# seq=1796896260
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,12 +45,9 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-cmdk() { cliclick kd:cmd t:"$1" ku:cmd; }
-tapc 1012 77; sleep 2; shot i0
-tapc 600 156; sleep 1; tm key 62; sleep 20
-tapc 528 1117; sleep 2; shot i1
-tapc 600 1320; sleep 1; tm type 'b * 100'; tm key 40; sleep 3; tm type 'area(3, 4)'; tm key 40; sleep 3; tm type 'nonesiste'; tm key 40; sleep 3; shot i2
-labels i2
-tapc 581 86; sleep 3
-tapc 27 67; sleep 2; tapc 120 286; sleep 6; shot i3
-labels nb
+tapc 522 141; sleep 30; shot j1
+tapc 594 141; sleep 8; shot j2
+tapc 354 141; sleep 2; tm type 'import matplotlib.pyplot as plt'; tm key 40; tm type 'plt.plot([1, 4, 9])'; sleep 1; tm key-combo --modifiers 225 --key 40; sleep 45; shot j3
+tapc 695 141; sleep 2; shot j4
+cliclick kd:cmd t:s ku:cmd; sleep 2
+D=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data); head -c 1500 "$D/Documents/Python/nb_test.ipynb" > "$OUT/nb_saved.txt"
