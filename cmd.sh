@@ -1,4 +1,4 @@
-# seq=1796918594
+# seq=1796918838
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -46,8 +46,10 @@ pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; slee
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
 cmdk() { cliclick kd:cmd t:"$1" ku:cmd; }
-tapc 150 157; sleep 3; cmdk r; sleep 60; shot b1
-tapc 150 179; sleep 3; shot b2
-tm swipe --start-x 700 --start-y 900 --end-x 700 --end-y 300 --duration 0.5; sleep 2; shot b3
-tm swipe --start-x 700 --start-y 300 --end-x 700 --end-y 1000 --duration 0.3; sleep 1; tm swipe --start-x 700 --start-y 300 --end-x 700 --end-y 1000 --duration 0.3; sleep 2
-labels b4; shot b4
+tapc 516 1330; sleep 1
+osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke "k" using {command down, shift down}'; sleep 3; shot c0
+tapc 150 157; sleep 3; tapc 600 300; sleep 1; cmdk r; sleep 60; shot c1
+tapc 150 179; sleep 3; shot c2
+cmdk t; sleep 0.3
+tm key-combo --modifiers 227 --key 82; sleep 2; shot c3        # cmd+↑ inizio file
+tm swipe --start-x 700 --start-y 900 --end-x 700 --end-y 500 --duration 0.6; sleep 2; shot c4
