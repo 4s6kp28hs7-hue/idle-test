@@ -1,4 +1,4 @@
-# seq=1796895369
+# seq=1796895669
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -47,10 +47,10 @@ editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
 cmdk() { cliclick kd:cmd t:"$1" ku:cmd; }
 op() { tapc 120 $1; sleep 2; }
-tapc 27 67; sleep 1.5
-op 307; shot r1a; cmdk r; sleep 90; shot r1b
-op 220; cmdk r; sleep 20; shot r2a; tapc 500 1250; sleep 1; cliclick -w 120 t:"Tom" kp:return; sleep 3; cliclick -w 120 t:"20" kp:return; sleep 5; shot r2b
-op 351; cmdk r; sleep 20; shot r3
-op 374; cmdk r; sleep 20; shot r4
-op 330; sleep 2; shot r5a; cmdk r; sleep 10; shot r5b
-op 177; sleep 2; shot r6
+cmdk .; sleep 3; shot s1
+labels s1
+op 220; cmdk r; sleep 15; tapc 500 1250; sleep 1
+tm type 'Tom'; sleep 1; tm key 40; sleep 3; tm type '20'; sleep 1; tm key 40; sleep 5; shot s2
+op 351; cmdk r; sleep 20; shot s3
+op 374; cmdk r; sleep 20; shot s4
+op 330; cmdk r; sleep 10; shot s5
