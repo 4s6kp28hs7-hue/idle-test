@@ -1,4 +1,4 @@
-# seq=1796896718
+# seq=1796896747
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -48,4 +48,6 @@ L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
 lp() { local o=$(python3 -c "
 W=$WW;H=$WH;s=W/1032;ch=1376*s;top=$WY+H-ch
 print(f'{round($WX+$1*s)},{round(top+$2*s)}')"); osascript -e 'tell application "Simulator" to activate'; cliclick dd:$o w:1500 du:$o; sleep 2; }
-lp 150 311; shot p0; labels p0
+tapc 151 649; sleep 2; shot q1
+cliclick kd:cmd t:a ku:cmd; sleep 0.5; tm type 'grafico.py'; tm key 40; sleep 3; shot q2
+lp 150 377; tapc 151 742; sleep 2; shot q3; labels q3
