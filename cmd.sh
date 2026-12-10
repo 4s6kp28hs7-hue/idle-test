@@ -1,4 +1,4 @@
-# seq=1796898519
+# seq=1796898583
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,7 +45,9 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-for k in 1 2 3 4 5 6; do tapc 213 1178; sleep 1; done; shot vz2
-tapc 290 1178; sleep 2; shot vz3
-tapc 140 1178; sleep 1; tapc 63 1178; sleep 1; shot vz4
-tm key 41; sleep 2; shot vz5
+tapc 600 200; sleep 1; tm key-combo --modifiers 227 --key 40; sleep 0.5
+tm type '# riga di prova'; sleep 2; shot u0
+tm key-combo --modifiers 227 --key 29; sleep 2; shot u1
+tm key-combo --modifiers 227,225 --key 29; sleep 2; shot u2
+tapc 27 1253; sleep 3
+tapl "New Profile"; sleep 3; shot pf1; labels pf1
