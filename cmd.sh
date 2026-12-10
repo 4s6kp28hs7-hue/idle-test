@@ -1,4 +1,4 @@
-# seq=1796893099
+# seq=1796893870
 tm() { axe "$@" --udid "$UDID" & local p=$!; ( sleep 12; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; [ $r -ne 0 ] && echo "[$r] axe $*"; return 0; }
 win() { WIN=$(osascript -e 'tell application "System Events" to tell process "Simulator" to get {position, size} of window 1' 2>/dev/null)
   WX=$(echo $WIN | cut -d, -f1 | tr -d ' '); WY=$(echo $WIN | cut -d, -f2 | tr -d ' '); WW=$(echo $WIN | cut -d, -f3 | tr -d ' '); WH=$(echo $WIN | cut -d, -f4 | tr -d ' '); }
@@ -45,5 +45,22 @@ w(d); print('\n'.join(out))" > "$OUT/labels_$1.txt" 2>&1; }
 pal() { tm key-combo --modifiers 227,225 --key 19; sleep 1.5; tm type "$1"; sleep 2; }
 editor_focus() { tapc 700 500; sleep 1; }
 L() { tm type "$1"; sleep 1.2; tm key 41; tm key 40; sleep 0.6; }
-echo "win=$WIN"
-shot r0; labels r0
+sec() { echo "===== $1 $(date +%H:%M:%S)"; }
+sec terminal
+tm key-combo --modifiers 224 --key 53; sleep 2; shot t0     # ctrl+` apre il terminale
+labels t0
+tapl "TERMINAL"; sleep 1
+tapc 650 1180; sleep 1
+tm type 'echo ciao'; tm key 40; sleep 2
+tm type 'python3'; tm key 40; sleep 10; shot t1
+tm type '2 ** 10'; tm key 40; sleep 2
+tm type 'import math; math.pi'; tm key 40; sleep 2
+tm type 'for i in range(3):'; tm key 40; sleep 1; tm type '    print(i)'; tm key 40; sleep 1; tm key 40; sleep 3; shot t2
+tm type 'exit()'; tm key 40; sleep 2
+tm type 'ls'; tm key 40; sleep 2; tm type 'pwd'; tm key 40; sleep 2
+tm type 'mkdir prova'; tm key 40; sleep 2; tm type 'cd prova'; tm key 40; sleep 1; tm type 'ls -la'; tm key 40; sleep 2; tm type 'cd ..'; tm key 40; sleep 1; shot t3
+tm type 'pip install six'; tm key 40; sleep 25; shot t4
+tm type 'python3 main.py'; tm key 40; sleep 15; shot t5
+tm type 'clear'; tm key 40; sleep 2; shot t6
+tm type 'help'; tm key 40; sleep 2; shot t7
+labels t7
